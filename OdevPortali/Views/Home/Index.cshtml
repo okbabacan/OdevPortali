@@ -1,0 +1,27 @@
+@{
+	Layout = "_Layout";
+	ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="text-center py-5">
+	<h1 class="display-4">Ödev Dağıtım Portalı</h1>
+	<p class="lead">Dersler için ödev oluşturun, öğrencilere dağıtın ve teslimleri tek yerden değerlendirin.</p>
+
+	@if (User.Identity != null && User.Identity.IsAuthenticated)
+	{
+		@if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+		{
+			<a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Yönetim Paneline Git</a>
+		}
+		else
+		{
+			<p class="text-muted">Hoş geldiniz, @User.Identity.Name. Öğrenci arayüzü yakında eklenecektir.</p>
+		}
+		<a asp-controller="Home" asp-action="Logout" class="btn btn-outline-secondary btn-lg">Oturumu Kapat</a>
+	}
+	else
+	{
+		<a asp-controller="Home" asp-action="Login" class="btn btn-primary btn-lg">Oturum Aç</a>
+		<a asp-controller="Home" asp-action="Register" class="btn btn-outline-primary btn-lg">Kayıt Ol</a>
+	}
+</div>

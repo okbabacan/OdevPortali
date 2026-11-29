@@ -1,0 +1,229 @@
+@{
+	ViewData["Title"] = "Ödev Teslimleri";
+}
+
+@Html.AntiForgeryToken()
+
+<div id="msg" class="alert d-none" role="alert"></div>
+
+<div class="row">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header">
+				<div class="d-flex justify-content-between align-items-center">
+					<h3 class="mb-0">Ödev Teslimleri</h3>
+					<select id="cbHomework" class="form-control w-50">
+						<option value="0">Tüm Ödevler</option>
+						@foreach (var item in (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Homeworks)
+						{
+							<option value="@item.Value" selected="@item.Selected">@item.Text</option>
+						}
+					</select>
+				</div>
+			</div>
+			<div class="card-body">
+				<div class="table-responsive">
+					<table class="table table-hover" id="tbAssignments">
+						<thead>
+							<tr>
+								<th>Ödev</th>
+								<th>Öğrenci</th>
+								<th>Son Teslim</th>
+								<th>Durumu</th>
+								<th>Puan</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</div>
+			</div>
+			<div class="card-footer">Toplam Kayıt : <span id="lblCount">0</span></div>
+		</div>
+	</div>
+
+	<div class="col-md-4">
+		<div class="card">
+			<div class="card-header"><h3 id="baslik">Değerlendirme</h3></div>
+			<div class="card-body">
+				<p class="text-muted" id="lblHint">Listeden bir kayıt seçiniz.</p>
+				<div id="frmEdit" class="d-none">
+					<input type="hidden" id="txtId" value="0" />
+					<p class="mb-1"><strong>Ödev:</strong> <span id="lblHomework"></span></p>
+					<p class="mb-1"><strong>Öğrenci:</strong> <span id="lblStudent"></span></p>
+					<p class="mb-3"><strong>Teslim Notu:</strong> <span id="lblNote"></span></p>
+					<div class="mb-3">
+						<label for="cbStatus">Durum</label>
+						<select id="cbStatus" class="form-control">
+							<option value="0">Bekliyor</option>
+							<option value="1">Teslim Edildi</option>
+							<option value="2">Değerlendirildi</option>
+						</select>
+					</div>
+					<div class="mb-3">
+						<label for="txtScore">Puan (0-100)</label>
+						<input type="number" min="0" max="100" class="form-control" id="txtScore" />
+					</div>
+					<div class="mb-3">
+						<label for="txtFeedback">Geri Bildirim</label>
+						<textarea rows="3" class="form-control" id="txtFeedback"></textarea>
+					</div>
+				</div>
+			</div>
+			<div class="card-footer d-none" id="frmButtons">
+				<button class="btn btn-primary btn-sm" id="btnKaydet">Kaydet</button>
+				<button class="btn btn-danger btn-sm" id="btnSil">Atamayı Kaldır</button>
+				<button class="btn btn-secondary btn-sm" id="btnVazgec">Vazgeç</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		$(document).ready(function () {
+
+			var token = $('input[name="__RequestVerificationToken"]').val();
+			var statusInfo = {
+				0: { text: "Bekliyor", css: "bg-danger" },
+				1: { text: "Teslim Edildi", css: "bg-warning" },
+				2: { text: "Değerlendirildi", css: "bg-success" }
+			};
+
+			function showMessage(ok, text) {
+				$("#msg").removeClass("d-none alert-success alert-danger")
+					.addClass(ok ? "alert-success" : "alert-danger")
+					.text(text);
+			}
+
+			function formatDate(value) {
+				if (!value) return "-";
+				return new Date(value).toLocaleDateString("tr-TR");
+			}
+
+			function clearForm() {
+				$("#txtId").val("0");
+				$("#txtScore").val("");
+				$("#txtFeedback").val("");
+				$("#cbStatus").val("0");
+				$("#frmEdit, #frmButtons").addClass("d-none");
+				$("#lblHint").removeClass("d-none");
+				$("#baslik").text("Değerlendirme");
+			}
+
+			function getList() {
+				$.ajax({
+					url: "/HomeworkAssignment/List",
+					method: "GET",
+					data: { homeworkId: $("#cbHomework").val() },
+					success: function (data) {
+						dataToTable(data);
+					},
+					error: function () {
+						showMessage(false, "Liste alınamadı!");
+					}
+				});
+			}
+
+			function dataToTable(data) {
+				var $tbody = $("#tbAssignments tbody").empty();
+				$.each(data, function (i, item) {
+					var info = statusInfo[item.status];
+					var $tr = $("<tr>");
+					$tr.append($("<td>").text(item.homeworkTitle));
+					$tr.append($("<td>").text(item.studentName));
+					$tr.append($("<td>").text(formatDate(item.dueDate)));
+					$tr.append($("<td>").append($("<span>").addClass("badge text-white " + info.css).text(info.text)));
+					$tr.append($("<td>").text(item.score === null ? "-" : item.score));
+					$tr.append($("<td>").append(
+						$("<button>").addClass("btn btn-primary btn-sm btnEdit").attr("data-id", item.id).text("Değerlendir")
+					));
+					$tbody.append($tr);
+				});
+				$("#lblCount").text(data.length);
+			}
+
+			$("#cbHomework").change(function () {
+				clearForm();
+				getList();
+			});
+
+			$(document).on("click", ".btnEdit", function () {
+				var id = $(this).attr("data-id");
+				$.ajax({
+					url: "/HomeworkAssignment/GetById/" + id,
+					method: "GET",
+					success: function (d) {
+						$("#baslik").text("Değerlendirme");
+						$("#txtId").val(d.id);
+						$("#lblHomework").text(d.homeworkTitle);
+						$("#lblStudent").text(d.studentName);
+						$("#lblNote").text(d.submissionNote ? d.submissionNote : "-");
+						$("#cbStatus").val(d.status);
+						$("#txtScore").val(d.score === null ? "" : d.score);
+						$("#txtFeedback").val(d.feedback ? d.feedback : "");
+						$("#lblHint").addClass("d-none");
+						$("#frmEdit, #frmButtons").removeClass("d-none");
+					},
+					error: function () {
+						showMessage(false, "Kayıt alınamadı!");
+					}
+				});
+			});
+
+			$("#btnKaydet").click(function () {
+				var data = {
+					Id: $("#txtId").val(),
+					Status: $("#cbStatus").val(),
+					Score: $("#txtScore").val(),
+					Feedback: $("#txtFeedback").val()
+				};
+
+				$.ajax({
+					url: "/HomeworkAssignment/Save",
+					method: "POST",
+					headers: { "RequestVerificationToken": token },
+					data: data,
+					success: function (r) {
+						showMessage(r.status, r.message);
+						if (r.status) {
+							clearForm();
+							getList();
+						}
+					},
+					error: function () {
+						showMessage(false, "Kayıt sırasında hata oluştu!");
+					}
+				});
+			});
+
+			$("#btnSil").click(function () {
+				if (!confirm("Öğrencinin bu ödev ataması kaldırılacaktır. Onaylıyor musunuz?")) {
+					return;
+				}
+				$.ajax({
+					url: "/HomeworkAssignment/Delete",
+					method: "POST",
+					headers: { "RequestVerificationToken": token },
+					data: { id: $("#txtId").val() },
+					success: function (r) {
+						showMessage(r.status, r.message);
+						if (r.status) {
+							clearForm();
+							getList();
+						}
+					},
+					error: function () {
+						showMessage(false, "Silme sırasında hata oluştu!");
+					}
+				});
+			});
+
+			$("#btnVazgec").click(function () {
+				clearForm();
+			});
+
+			getList();
+		});
+	</script>
+}

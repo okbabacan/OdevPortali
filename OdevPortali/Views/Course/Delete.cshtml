@@ -1,0 +1,27 @@
+@model CourseModel
+
+<div class="row">
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-header"><h3>Ders Sil</h3></div>
+			<div class="card-body">
+				@if (Model.HomeworkCount > 0)
+				{
+					<div class="alert alert-warning">@Model.Name dersine ait @Model.HomeworkCount ödev bulunmaktadır. Ödevi olan ders silinemez; önce ödevleri siliniz.</div>
+				}
+				else
+				{
+					<div class="alert alert-danger">@Model.Name adlı ders silinecektir onaylıyor musunuz?</div>
+				}
+				<form asp-action="Delete" method="post">
+					<input type="hidden" asp-for="Id" />
+					@if (Model.HomeworkCount == 0)
+					{
+						<input type="submit" class="btn btn-outline-danger" value="Sil" />
+					}
+					<a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>

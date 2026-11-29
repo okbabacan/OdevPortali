@@ -1,0 +1,86 @@
+@model DashboardModel
+@{
+	ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h2>Yönetim Paneli</h2><hr />
+
+<div class="row">
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-primary shadow h-100 py-2">
+			<div class="card-body">
+				<div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Dersler</div>
+				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.CourseCount</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-success shadow h-100 py-2">
+			<div class="card-body">
+				<div class="text-xs font-weight-bold text-success text-uppercase mb-1">Ödevler</div>
+				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.HomeworkCount</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-info shadow h-100 py-2">
+			<div class="card-body">
+				<div class="text-xs font-weight-bold text-info text-uppercase mb-1">Öğrenciler</div>
+				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.StudentCount</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-warning shadow h-100 py-2">
+			<div class="card-body">
+				<div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Toplam Atama</div>
+				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.AssignmentCount</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-md-6 mb-4">
+		<div class="card shadow">
+			<div class="card-header"><h5 class="mb-0">Teslim Bekleyen Atamalar: @Model.PendingCount</h5></div>
+			<div class="card-body">Henüz teslim edilmemiş ödev atamalarının sayısı.</div>
+		</div>
+	</div>
+	<div class="col-md-6 mb-4">
+		<div class="card shadow">
+			<div class="card-header"><h5 class="mb-0">Değerlendirme Bekleyen Teslimler: @Model.WaitingCount</h5></div>
+			<div class="card-body">Teslim edilmiş ancak henüz puanlanmamış ödevlerin sayısı.</div>
+		</div>
+	</div>
+</div>
+
+<div class="card shadow mb-4">
+	<div class="card-header"><h5 class="mb-0">Son Teslim Edilen Ödevler (Değerlendirme Bekleyen)</h5></div>
+	<div class="card-body">
+		@if (Model.WaitingList.Count == 0)
+		{
+			<p class="mb-0 text-muted">Değerlendirme bekleyen teslim yok.</p>
+		}
+		else
+		{
+			<table class="table table-hover mb-0">
+				<thead>
+					<tr><th>Ders</th><th>Ödev</th><th>Öğrenci</th><th>Teslim Tarihi</th><th></th></tr>
+				</thead>
+				<tbody>
+					@foreach (var item in Model.WaitingList)
+					{
+						<tr>
+							<td>@item.CourseName</td>
+							<td>@item.HomeworkTitle</td>
+							<td>@item.StudentName</td>
+							<td>@(item.SubmittedDate?.ToString("dd.MM.yyyy HH:mm"))</td>
+							<td><a asp-controller="HomeworkAssignment" asp-action="Index" asp-route-homeworkId="@item.HomeworkId" class="btn btn-outline-primary btn-sm">Değerlendir</a></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</div>

@@ -1,0 +1,45 @@
+@model HomeworkModel
+
+<div class="row">
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-header"><h3>Ödev Düzenle</h3></div>
+			<div class="card-body">
+				<form asp-action="Update" method="post">
+					<input type="hidden" asp-for="Id" />
+					<div class="mb-3">
+						<label asp-for="CourseId"></label>
+						<select asp-for="CourseId" class="form-control" asp-items="@ViewBag.Courses"></select>
+						<span class="text-danger" asp-validation-for="CourseId"></span>
+					</div>
+					<div class="mb-3">
+						<label asp-for="Title"></label>
+						<input class="form-control" asp-for="Title" />
+						<span class="text-danger" asp-validation-for="Title"></span>
+					</div>
+					<div class="mb-3">
+						<label asp-for="Description"></label>
+						<textarea class="form-control" asp-for="Description" rows="4"></textarea>
+						<span class="text-danger" asp-validation-for="Description"></span>
+					</div>
+					<div class="mb-3">
+						<label asp-for="DueDate"></label>
+						<input class="form-control" asp-for="DueDate" />
+						<span class="text-danger" asp-validation-for="DueDate"></span>
+					</div>
+					<div class="mb-3">
+						<input class="form-check-inline" asp-for="IsActive" />
+						<label asp-for="IsActive"></label>
+					</div>
+					<div class="mb-3">
+						<input type="submit" class="btn btn-outline-primary" value="Kaydet" />
+						<a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}
