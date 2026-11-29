@@ -1,7 +1,7 @@
 ﻿@model DashboardModel
 @{
 	var isAdmin = User.IsInRole("Admin");
-	ViewData["Title"] = isAdmin ? "Yönetim Paneli" : "Öğretmen Paneli";
+	ViewData["Title"] = isAdmin ? "Yönetim Paneli" : "Öğretim Elemanı Paneli";
 }
 
 <h2>@ViewData["Title"]</h2>
@@ -35,7 +35,7 @@
 				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.StudentCount</div>
 				@if (isAdmin)
 				{
-					<div class="small text-muted mt-1">Öğretmen sayısı: @Model.TeacherCount</div>
+					<div class="small text-muted mt-1">Öğretim elemanı sayısı: @Model.TeacherCount</div>
 				}
 			</div>
 		</div>

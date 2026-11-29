@@ -2,7 +2,7 @@ namespace OdevPortali.Models
 {
     /// <summary>
     /// Bir ödevin bir öğrenciye atanmasını (dağıtımını) ve öğrencinin teslim/değerlendirme durumunu tutar.
-    /// Status: 0 = Bekliyor, 1 = Teslim Edildi, 2 = Değerlendirildi
+    /// Status: 0 = Bekliyor, 1 = Teslim Edildi, 2 = Değerlendirildi, 3 = Teslim Edilmedi
     /// </summary>
     public class HomeworkAssignment : BaseEntity
     {

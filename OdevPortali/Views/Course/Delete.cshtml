@@ -11,7 +11,7 @@
 				}
 				else
 				{
-					<div class="alert alert-danger">@Model.Name adlı ders silinecektir onaylıyor musunuz?</div>
+					<div class="alert alert-danger">@Model.Name adlı ders silinecektir. Onaylıyor musunuz?</div>
 				}
 				<form asp-action="Delete" method="post">
 					<input type="hidden" asp-for="Id" />

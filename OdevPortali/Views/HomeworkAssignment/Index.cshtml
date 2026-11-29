@@ -58,6 +58,7 @@
 							<option value="0">Bekliyor</option>
 							<option value="1">Teslim Edildi</option>
 							<option value="2">Değerlendirildi</option>
+							<option value="3">Teslim Edilmedi</option>
 						</select>
 					</div>
 					<div class="mb-3">
@@ -87,7 +88,8 @@
 			var statusInfo = {
 				0: { text: "Bekliyor", css: "bg-danger" },
 				1: { text: "Teslim Edildi", css: "bg-warning" },
-				2: { text: "Değerlendirildi", css: "bg-success" }
+				2: { text: "Değerlendirildi", css: "bg-success" },
+				3: { text: "Teslim Edilmedi", css: "bg-dark" }
 			};
 
 			function showMessage(ok, text) {

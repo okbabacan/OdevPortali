@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 
 <head>
 
@@ -9,7 +9,7 @@
 	<meta name="description" content="">
 	<meta name="author" content="">
 
-	<title>@ViewData["Title"] - Ödev Dağıtım Portalı</title>
+	<title>@(ViewData["Title"] ?? (User.IsInRole("Admin") ? "Yönetim Paneli" : "Öğretim Elemanı Paneli")) - Akdeniz Üniversitesi Ödev Dağıtım Sistemi</title>
 
 	<!-- Custom fonts for this template-->
 
@@ -19,6 +19,7 @@
 
 	<!-- Custom styles for this template-->
 	<link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
+	<link href="~/css/akdeniz.css" rel="stylesheet" asp-append-version="true">
 
 </head>
 
@@ -31,9 +32,12 @@
 		<ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
 			<!-- Sidebar - Brand -->
-			<a class="sidebar-brand d-flex align-items-center justify-content-center" asp-controller="Admin" asp-action="Index">
-				<div class="sidebar-brand-icon"><i class="fas fa-book-open"></i></div>
-				<div class="sidebar-brand-text mx-3">Ödev Portalı</div>
+			<a class="sidebar-brand akd-brand justify-content-center" asp-controller="Admin" asp-action="Index">
+				<span class="akd-brand-icon"><i class="fas fa-university"></i></span>
+				<span class="akd-brand-text">
+					<strong>Akdeniz Üniversitesi</strong>
+					<small>Ödev Dağıtım Sistemi</small>
+				</span>
 			</a>
 
 			<!-- Divider -->
@@ -86,7 +90,7 @@
 				<li class="nav-item">
 					<a class="nav-link" asp-controller="User" asp-action="Index" asp-route-role="Teacher">
 						<i class="fas fa-fw fa-chalkboard-teacher"></i>
-						<span>Öğretmenler</span>
+						<span>Öğretim Elemanları</span>
 					</a>
 				</li>
 			}
@@ -134,7 +138,7 @@
 								}
 								else if (User.IsInRole("Teacher"))
 								{
-									<span class="badge bg-primary text-white mr-2">Öğretmen</span>
+									<span class="badge bg-primary text-white mr-2">Öğretim Elemanı</span>
 								}
 								else
 								{
@@ -179,7 +183,8 @@
 			<footer class="sticky-footer bg-white">
 				<div class="container my-auto">
 					<div class="copyright text-center my-auto">
-						<span>Ödev Dağıtım Portalı &copy; @DateTime.Now.Year</span>
+						<span>&copy; @DateTime.Now.Year Akdeniz Üniversitesi &middot; Ödev Dağıtım Sistemi</span>
+						<div class="akd-note mt-1">İnternet Programcılığı I dersi kapsamında hazırlanmış öğrenci projesidir.</div>
 					</div>
 				</div>
 			</footer>
@@ -202,11 +207,11 @@
 			<div class="modal-content">
 				<div class="modal-header bg-danger text-white">
 					<h5 class="modal-title" id="exampleModalLabel">Oturumu Kapat</h5>
-					<button class="close" type="button" data-dismiss="modal" aria-label="Close">
+					<button class="close" type="button" data-dismiss="modal" aria-label="Kapat">
 						<span aria-hidden="true">×</span>
 					</button>
 				</div>
-				<div class="modal-body">Oturum Kapatılacaktır Onaylıyor musunuz?</div>
+				<div class="modal-body">Oturumunuz kapatılacaktır. Onaylıyor musunuz?</div>
 				<div class="modal-footer">
 					<button class="btn btn-secondary" type="button" data-dismiss="modal">Hayır</button>
 					<a asp-controller="Home" asp-action="Logout" class="btn btn-danger">Evet, Kapat</a>

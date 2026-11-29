@@ -174,20 +174,37 @@ namespace OdevPortali.Controllers
                 return View(model);
             }
 
+            // Kullanıcı adı başka bir üyede kayıtlı olamaz (veritabanında da benzersiz index vardır)
+            var userName = model.UserName!.Trim();
+            if (_userRepository.Where(s => s.UserName == userName && s.Id != model.Id).Count() > 0)
+            {
+                _notyf.Error("Girilen Kullanıcı Adı Başka Bir Üyeye Aittir!");
+                return View(model);
+            }
+            var userNameChanged = user.UserName != userName;
+
             // Öğretmenlikten alınan kullanıcının dersleri boşa çıkar
             if (user.Role == "Teacher" && model.Role != "Teacher")
             {
                 await UnassignCourses(user.Id);
-                _notyf.Information("Kullanıcının dersleri öğretmensiz bırakıldı. Derslere yeni öğretmen atayınız.");
+                _notyf.Information("Kullanıcının dersleri öğretim elemanı atanmamış duruma getirildi. Derslere yeni öğretim elemanı atayınız.");
             }
 
             user.FullName = model.FullName;
+            user.UserName = userName;
             user.Email = model.Email;
             user.Role = model.Role;
             user.IsActive = model.IsActive;
             user.Updated = DateTime.Now;
             await _userRepository.UpdateAsync(user);
             _notyf.Success("Kullanıcı Güncellendi");
+
+            // Yönetici kendi kullanıcı adını değiştirdiyse bir sonraki girişi için uyar
+            if (userNameChanged && user.Id == User.GetUserId())
+            {
+                _notyf.Information("Kullanıcı adınız değişti. Bir sonraki oturum açışınızda \"" + userName + "\" kullanıcı adını kullanınız.");
+            }
+
             return RedirectToAction("Index");
         }
 

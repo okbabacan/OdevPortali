@@ -4,107 +4,108 @@
 @model RegisterModel
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 
 <head>
-
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
 
-    <title>Yeni Kayıt</title>
+    <title>Öğrenci Kaydı - Akdeniz Üniversitesi Ödev Dağıtım Sistemi</title>
 
-    <!-- Custom fonts for this template-->
     <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
-          rel="stylesheet">
-
-    <!-- Custom styles for this template-->
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
     <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
-
+    <link href="~/css/akdeniz.css" rel="stylesheet" asp-append-version="true">
 </head>
 
 <body class="bg-gradient-primary">
 
     <div class="container">
-
-        <!-- Outer Row -->
         <div class="row justify-content-center">
-
-            <div class="col-xl-10 col-lg-6 col-md-9">
+            <div class="col-xl-10 col-lg-12 col-md-9">
 
                 <div class="card o-hidden border-0 shadow-lg my-5">
                     <div class="card-body p-0">
-                        <!-- Nested Row within Card Body -->
                         <div class="row">
 
-                            <div class="col-lg-12">
+                            <!-- Kurum tanıtım alanı -->
+                            <div class="col-lg-5 d-none d-lg-flex akd-auth-side p-5 flex-column justify-content-between">
+                                <div>
+                                    <span class="akd-brand-icon mb-4"><i class="fas fa-university"></i></span>
+                                    <div class="text-uppercase small font-weight-bold" style="letter-spacing:.12em;opacity:.8">Akdeniz Üniversitesi</div>
+                                    <h2 class="h3 font-weight-bold mb-4">Öğrenci Kaydı</h2>
+                                    <ul class="mb-0">
+                                        <li>Kayıt olan hesaplar öğrenci rolüyle açılır</li>
+                                        <li>Öğretim elemanı hesapları sistem yöneticisi tarafından tanımlanır</li>
+                                        <li>Üniversite e-posta adresinizi kullanmanız önerilir</li>
+                                    </ul>
+                                </div>
+                                <div class="small" style="opacity:.6">Antalya &middot; @DateTime.Now.Year</div>
+                            </div>
+
+                            <!-- Kayıt formu -->
+                            <div class="col-lg-7">
                                 <div class="p-5">
                                     <div class="text-center">
-                                        <h1 class="h4 text-gray-900 mb-4">Yeni Kayıt</h1>
+                                        <h1 class="h4 text-gray-900 mb-4">Yeni Öğrenci Kaydı</h1>
                                     </div>
                                     <form class="user" asp-action="Register" method="post" enctype="multipart/form-data">
                                         <div class="form-group">
                                             <input class="form-control form-control-user"
-                                                   asp-for="UserName" aria-describedby="emailHelp"
-                                                   placeholder="Kullanıcı Adı">
+                                                   asp-for="FullName" placeholder="Adı Soyadı">
+                                            <span asp-validation-for="FullName" class="text-danger small"></span>
                                         </div>
                                         <div class="form-group">
                                             <input class="form-control form-control-user"
-                                                   asp-for="Email" aria-describedby="emailHelp"
-                                                   placeholder="E-Posta Adresi">
+                                                   asp-for="UserName" placeholder="Kullanıcı Adı">
+                                            <span asp-validation-for="UserName" class="text-danger small"></span>
                                         </div>
                                         <div class="form-group">
                                             <input class="form-control form-control-user"
-                                                   asp-for="FullName" aria-describedby="emailHelp"
-                                                   placeholder="Adı Soyadı">
+                                                   asp-for="Email" placeholder="E-Posta (örn. ad.soyad@ogr.akdeniz.edu.tr)">
+                                            <span asp-validation-for="Email" class="text-danger small"></span>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                                <input type="password" class="form-control form-control-user"
+                                                       asp-for="Password" placeholder="Parola">
+                                                <span asp-validation-for="Password" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <input type="password" class="form-control form-control-user"
+                                                       asp-for="PasswordConfirm" placeholder="Parola Tekrar">
+                                                <span asp-validation-for="PasswordConfirm" class="text-danger small"></span>
+                                            </div>
                                         </div>
                                         <div class="form-group">
-                                            <input type="password" class="form-control form-control-user"
-                                                   asp-for="Password" placeholder="Parola">
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" class="form-control form-control-user"
-                                                   asp-for="PasswordConfirm" placeholder="Parola Tekrar">
-                                        </div>
-
-                                        <div class="form-group">
-                                            <input class="form-control form-control-user"
-                                                   asp-for="PhotoFile" placeholder="Fotoğraf">
+                                            <label class="small text-gray-700 ml-2" asp-for="PhotoFile">Profil Fotoğrafı (isteğe bağlı)</label>
+                                            <input class="form-control" asp-for="PhotoFile">
                                         </div>
 
                                         <input type="submit" class="btn btn-primary btn-user btn-block" value="Kayıt Ol" />
-
                                     </form>
                                     <hr>
-                                    @*   <div class="text-center">
-                                    <a class="small" href="forgot-password.html">Forgot Password?</a>
-                                    </div> *@
                                     <div class="text-center">
-                                        <a class="small" asp-action="Login">Oturum Aç</a>
+                                        <a class="small" asp-action="Login">Zaten hesabınız var mı? Oturum açın</a>
                                     </div>
                                 </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
 
+                <p class="text-center akd-note" style="color:rgba(255,255,255,.6)">
+                    İnternet Programcılığı I dersi kapsamında hazırlanmış öğrenci projesidir.
+                </p>
             </div>
-
         </div>
-
     </div>
 
-    <!-- Bootstrap core JavaScript-->
     <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
     <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Core plugin JavaScript-->
     <script src="~/sbadmin/vendor/jquery-easing/jquery.easing.min.js"></script>
-
-    <!-- Custom scripts for all pages-->
     <script src="~/sbadmin/js/sb-admin-2.min.js"></script>
     @await Component.InvokeAsync("Notyf")
 </body>

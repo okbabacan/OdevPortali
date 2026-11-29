@@ -15,7 +15,8 @@
 					</div>
 					<div class="mb-3">
 						<label asp-for="UserName"></label>
-						<input asp-for="UserName" class="form-control" readonly />
+						<input asp-for="UserName" class="form-control" />
+						<small class="form-text text-muted">Kullanıcı adı oturum açarken kullanılır. Değiştirilirse kullanıcı bir sonraki girişte yeni kullanıcı adını kullanmalıdır.</small>
 						<span asp-validation-for="UserName" class="text-danger"></span>
 					</div>
 					<div class="mb-3">
@@ -28,7 +29,7 @@
 						<label asp-for="Role"></label>
 						<select asp-for="Role" class="form-control">
 							<option value="Student">Öğrenci</option>
-							<option value="Teacher">Öğretmen</option>
+							<option value="Teacher">Öğretim Elemanı</option>
 							<option value="Admin">Yönetici</option>
 						</select>
 					</div>

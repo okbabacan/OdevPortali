@@ -1,31 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Ödev Dağıtım Portalı</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/OdevPortali.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - Akdeniz Üniversitesi Ödev Dağıtım Sistemi</title>
+
+    <!-- Yönetim paneliyle aynı tema (SB Admin 2 / Bootstrap 4) -->
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/css/akdeniz.css" rel="stylesheet" asp-append-version="true">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100 bg-light">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Ödev Portalı</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <div class="akd-topbar py-1">
+            <div class="container d-flex justify-content-between">
+                <span><i class="fas fa-map-marker-alt mr-1"></i> Akdeniz Üniversitesi &middot; Antalya</span>
+                <span class="d-none d-sm-inline">Ödev Dağıtım Sistemi</span>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-md navbar-dark akd-navbar shadow-sm">
+            <div class="container">
+                <a class="akd-brand" asp-controller="Home" asp-action="Index">
+                    <span class="akd-brand-icon"><i class="fas fa-university"></i></span>
+                    <span class="akd-brand-text">
+                        <strong>Akdeniz Üniversitesi</strong>
+                        <small>Ödev Dağıtım Sistemi</small>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#akdNav"
+                        aria-controls="akdNav" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="akdNav">
+                    <ul class="navbar-nav ml-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">
+                                        @(User.IsInRole("Admin") ? "Yönetim Paneli" : "Öğretim Elemanı Paneli")
+                                    </a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Logout">Oturumu Kapat</a>
+                            </li>
+                        }
+                        else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+                                <a class="nav-link" asp-controller="Home" asp-action="Login"><i class="fas fa-sign-in-alt mr-1"></i>Oturum Aç</a>
                             </li>
                         }
                     </ul>
@@ -33,19 +62,27 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main role="main" class="flex-grow-1 py-4">
         <div class="container">
-            &copy; 2026 - Ödev Dağıtım Portalı - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="akd-footer py-3 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between">
+            <span>&copy; @DateTime.Now.Year Akdeniz Üniversitesi &middot; Ödev Dağıtım Sistemi</span>
+            <span>
+                <a asp-controller="Home" asp-action="Privacy">KVKK Aydınlatma Metni</a>
+            </span>
+        </div>
+        <div class="container akd-note mt-1" style="color:rgba(255,255,255,.5)">
+            İnternet Programcılığı I dersi kapsamında hazırlanmış öğrenci projesidir.
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
     @await Component.InvokeAsync("Notyf")

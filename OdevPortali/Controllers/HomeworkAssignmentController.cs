@@ -121,7 +121,8 @@ namespace OdevPortali.Controllers
                 return Json(result);
             }
 
-            if (model.Status < 0 || model.Status > 2)
+            // 0 = Bekliyor, 1 = Teslim Edildi, 2 = Değerlendirildi, 3 = Teslim Edilmedi
+            if (model.Status < 0 || model.Status > 3)
             {
                 result.Status = false;
                 result.Message = "Geçersiz durum!";
@@ -149,7 +150,8 @@ namespace OdevPortali.Controllers
                 return Json(result);
             }
 
-            if (model.Status == 0)
+            // Bekliyor veya Teslim Edilmedi durumunda teslim tarihi olmaz
+            if (model.Status == 0 || model.Status == 3)
             {
                 assignment.SubmittedDate = null;
             }

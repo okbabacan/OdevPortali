@@ -2,7 +2,7 @@
 @{
 	var role = ViewBag.Role as string;
 	var teacherCourses = ViewBag.TeacherCourses as Dictionary<int, string> ?? new();
-	var title = role switch { "Teacher" => "Öğretmenler", "Student" => "Öğrenciler", "Admin" => "Yöneticiler", _ => "Kullanıcılar" };
+	var title = role switch { "Teacher" => "Öğretim Elemanları", "Student" => "Öğrenciler", "Admin" => "Yöneticiler", _ => "Kullanıcılar" };
 }
 
 <div class="row">
@@ -14,19 +14,19 @@
 					<a asp-action="Add" asp-route-role="@role" class="btn btn-outline-primary mb-2">Ekle</a>
 					<div class="btn-group mb-2" role="group">
 						<a asp-action="Index" class="btn btn-sm @(role == null ? "btn-secondary" : "btn-outline-secondary")">Tümü</a>
-						<a asp-action="Index" asp-route-role="Teacher" class="btn btn-sm @(role == "Teacher" ? "btn-primary" : "btn-outline-primary")">Öğretmenler</a>
+						<a asp-action="Index" asp-route-role="Teacher" class="btn btn-sm @(role == "Teacher" ? "btn-primary" : "btn-outline-primary")">Öğretim Elemanları</a>
 						<a asp-action="Index" asp-route-role="Student" class="btn btn-sm @(role == "Student" ? "btn-info" : "btn-outline-info")">Öğrenciler</a>
 						<a asp-action="Index" asp-route-role="Admin" class="btn btn-sm @(role == "Admin" ? "btn-success" : "btn-outline-success")">Yöneticiler</a>
 					</div>
 				</div>
 				@if (role == "Teacher")
 				{
-					<div class="alert alert-info">Öğretmenlere ders atamak için <a asp-controller="Course" asp-action="Index">Dersler</a> sayfasında ilgili dersi düzenleyip öğretmen seçiniz.</div>
+					<div class="alert alert-info">Öğretim elemanlarına ders atamak için <a asp-controller="Course" asp-action="Index">Dersler</a> sayfasında ilgili dersi düzenleyip öğretim elemanı seçiniz.</div>
 				}
 				<table class="table table-hover">
 					<thead>
 						<tr>
-							<th>Fotoğaf</th>
+							<th>Fotoğraf</th>
 							<th>Adı Soyadı</th>
 							<th>E-Posta</th>
 							<th>Kullanıcı Adı</th>
@@ -50,7 +50,7 @@
 									}
 									else if (item.Role == "Teacher")
 									{
-										<span class="badge bg-primary text-white mr-2">Öğretmen</span>
+										<span class="badge bg-primary text-white mr-2">Öğretim Elemanı</span>
 										@if (teacherCourses.TryGetValue(item.Id, out var codes))
 										{
 											<div class="small text-muted mt-1">Dersleri: @codes</div>

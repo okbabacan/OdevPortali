@@ -16,7 +16,7 @@ namespace OdevPortali.Models
                 {
                     FullName = "Sistem Yöneticisi",
                     UserName = "admin",
-                    Email = "admin@odevportali.com",
+                    Email = "odevsistemi@akdeniz.edu.tr",
                     Password = Hash(config["AppSettings:DefaultAdminPassword"] ?? "Admin123!"),
                     Role = "Admin",
                     PhotoUrl = "no-img.png",
@@ -30,8 +30,8 @@ namespace OdevPortali.Models
             // Tanıtım/demo için örnek veriler (yalnızca Development ortamında ve veritabanı boşsa)
             if (addDemoData && !db.Courses.Any())
             {
-                var student1 = new User { FullName = "Ali Yılmaz", UserName = "ogrenci1", Email = "ali@ornek.com", Password = Hash("Ogrenci123!"), Role = "Student", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
-                var student2 = new User { FullName = "Ayşe Demir", UserName = "ogrenci2", Email = "ayse@ornek.com", Password = Hash("Ogrenci123!"), Role = "Student", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
+                var student1 = new User { FullName = "Ali Yılmaz", UserName = "ogrenci1", Email = "ali.yilmaz@ogr.akdeniz.edu.tr", Password = Hash("Ogrenci123!"), Role = "Student", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
+                var student2 = new User { FullName = "Ayşe Demir", UserName = "ogrenci2", Email = "ayse.demir@ogr.akdeniz.edu.tr", Password = Hash("Ogrenci123!"), Role = "Student", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
 
                 var course1 = new Course { Name = "İnternet Programcılığı I", Code = "BIL201", Description = "ASP.NET Core MVC ile web programlama", IsActive = true, Created = now, Updated = now };
                 var course2 = new Course { Name = "Veritabanı Yönetimi", Code = "BIL202", Description = "SQL Server ve ilişkisel veritabanı tasarımı", IsActive = true, Created = now, Updated = now };
@@ -51,10 +51,10 @@ namespace OdevPortali.Models
                 db.SaveChanges();
             }
 
-            // Demo öğretmen: "İnternet Programcılığı I" dersine atanır (yalnızca Development ve hiç öğretmen yoksa)
+            // Demo öğretim elemanı: "İnternet Programcılığı I" dersine atanır (yalnızca Development ve hiç öğretim elemanı yoksa)
             if (addDemoData && !db.Users.Any(u => u.Role == "Teacher"))
             {
-                var teacher = new User { FullName = "Mehmet Hoca", UserName = "ogretmen1", Email = "ogretmen1@ornek.com", Password = Hash("Ogretmen123!"), Role = "Teacher", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
+                var teacher = new User { FullName = "Dr. Öğr. Üyesi Mehmet Kaya", UserName = "ogretmen1", Email = "mehmet.kaya@akdeniz.edu.tr", Password = Hash("Ogretmen123!"), Role = "Teacher", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
                 db.Users.Add(teacher);
                 db.SaveChanges();
 
@@ -65,6 +65,33 @@ namespace OdevPortali.Models
                     course.Updated = now;
                     db.SaveChanges();
                 }
+            }
+
+            // Önceki sürümde oluşturulmuş demo hesapları üniversite e-posta formatına taşı.
+            // Yalnızca eski demo değerleri hâlâ duruyorsa değiştirilir; kullanıcının düzenlediği kayıtlara dokunulmaz.
+            if (addDemoData)
+            {
+                var eskiDemoHesaplar = new[]
+                {
+                    (UserName: "admin",     EskiEmail: "admin@odevportali.com", YeniEmail: "odevsistemi@akdeniz.edu.tr",     EskiAd: "",            YeniAd: ""),
+                    (UserName: "ogrenci1",  EskiEmail: "ali@ornek.com",         YeniEmail: "ali.yilmaz@ogr.akdeniz.edu.tr",  EskiAd: "",            YeniAd: ""),
+                    (UserName: "ogrenci2",  EskiEmail: "ayse@ornek.com",        YeniEmail: "ayse.demir@ogr.akdeniz.edu.tr",  EskiAd: "",            YeniAd: ""),
+                    (UserName: "ogretmen1", EskiEmail: "ogretmen1@ornek.com",   YeniEmail: "mehmet.kaya@akdeniz.edu.tr",     EskiAd: "Mehmet Hoca", YeniAd: "Dr. Öğr. Üyesi Mehmet Kaya")
+                };
+
+                foreach (var h in eskiDemoHesaplar)
+                {
+                    var user = db.Users.FirstOrDefault(u => u.UserName == h.UserName && u.Email == h.EskiEmail);
+                    if (user == null) continue;
+
+                    user.Email = h.YeniEmail;
+                    if (h.EskiAd != "" && user.FullName == h.EskiAd)
+                    {
+                        user.FullName = h.YeniAd;
+                    }
+                    user.Updated = now;
+                }
+                db.SaveChanges();
             }
         }
     }

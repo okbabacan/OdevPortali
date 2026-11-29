@@ -3,25 +3,70 @@
 	ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center py-5">
-	<h1 class="display-4">Ödev Dağıtım Portalı</h1>
-	<p class="lead">Dersler için ödev oluşturun, öğrencilere dağıtın ve teslimleri tek yerden değerlendirin.</p>
+<section class="akd-hero p-4 p-md-5 mb-4 shadow">
+	<div class="row align-items-center">
+		<div class="col-lg-8">
+			<div class="text-uppercase small font-weight-bold mb-2" style="letter-spacing:.1em;opacity:.8">Akdeniz Üniversitesi</div>
+			<h1 class="font-weight-bold mb-3">Ödev Dağıtım Sistemi</h1>
+			<p class="lead mb-4">
+				Öğretim elemanları derslerine ödev tanımlar ve öğrencilerine dağıtır; teslimleri ve
+				değerlendirmeleri tek bir yerden takip eder.
+			</p>
 
-	@if (User.Identity != null && User.Identity.IsAuthenticated)
-	{
-		@if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
-		{
-			<a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Yönetim Paneline Git</a>
-		}
-		else
-		{
-			<p class="text-muted">Hoş geldiniz, @User.Identity.Name. Öğrenci arayüzü yakında eklenecektir.</p>
-		}
-		<a asp-controller="Home" asp-action="Logout" class="btn btn-outline-secondary btn-lg">Oturumu Kapat</a>
-	}
-	else
-	{
-		<a asp-controller="Home" asp-action="Login" class="btn btn-primary btn-lg">Oturum Aç</a>
-		<a asp-controller="Home" asp-action="Register" class="btn btn-outline-primary btn-lg">Kayıt Ol</a>
-	}
+			@if (User.Identity != null && User.Identity.IsAuthenticated)
+			{
+				<p class="mb-3">Hoş geldiniz, <strong>@User.Identity.Name</strong>.</p>
+				@if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+				{
+					<a asp-controller="Admin" asp-action="Index" class="btn btn-akdeniz btn-lg mr-2 mb-2">
+						<i class="fas fa-tachometer-alt mr-1"></i>
+						@(User.IsInRole("Admin") ? "Yönetim Paneline Git" : "Öğretim Elemanı Paneline Git")
+					</a>
+				}
+				else
+				{
+					<div class="alert alert-light d-inline-block mb-3">Öğrenci ödev ekranı final aşamasında eklenecektir.</div><br />
+				}
+				<a asp-controller="Home" asp-action="Logout" class="btn btn-outline-light btn-lg mb-2">Oturumu Kapat</a>
+			}
+			else
+			{
+				<a asp-controller="Home" asp-action="Login" class="btn btn-akdeniz btn-lg mr-2 mb-2"><i class="fas fa-sign-in-alt mr-1"></i>Oturum Aç</a>
+				<a asp-controller="Home" asp-action="Register" class="btn btn-outline-light btn-lg mb-2">Öğrenci Kaydı</a>
+			}
+		</div>
+		<div class="col-lg-4 text-center d-none d-lg-block">
+			<i class="fas fa-university" style="font-size:9rem;opacity:.18"></i>
+		</div>
+	</div>
+</section>
+
+<div class="row">
+	<div class="col-md-4 mb-4">
+		<div class="card shadow-sm h-100 border-0">
+			<div class="card-body">
+				<span class="akd-feature-icon mb-3"><i class="fas fa-chalkboard-teacher"></i></span>
+				<h5 class="font-weight-bold text-gray-900">Öğretim Elemanları İçin</h5>
+				<p class="mb-0 text-gray-700">Size atanan dersler için ödev oluşturun, son teslim tarihini belirleyin ve öğrencilere tek tıkla dağıtın.</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4 mb-4">
+		<div class="card shadow-sm h-100 border-0">
+			<div class="card-body">
+				<span class="akd-feature-icon mb-3"><i class="fas fa-clipboard-check"></i></span>
+				<h5 class="font-weight-bold text-gray-900">Teslim ve Değerlendirme</h5>
+				<p class="mb-0 text-gray-700">Teslim edilen ödevleri puanlayın, geri bildirim yazın; bekleyen ve geciken teslimleri anlık takip edin.</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4 mb-4">
+		<div class="card shadow-sm h-100 border-0">
+			<div class="card-body">
+				<span class="akd-feature-icon mb-3"><i class="fas fa-user-graduate"></i></span>
+				<h5 class="font-weight-bold text-gray-900">Öğrenciler İçin</h5>
+				<p class="mb-0 text-gray-700">Size atanan ödevleri, son teslim tarihlerini ve aldığınız notları tek ekrandan görüntüleyin.</p>
+			</div>
+		</div>
+	</div>
 </div>

@@ -92,7 +92,7 @@ namespace OdevPortali.Controllers
 
             if (!await IsValidTeacher(model.TeacherId))
             {
-                _notify.Error("Seçilen kullanıcı aktif bir öğretmen değil!");
+                _notify.Error("Seçilen kullanıcı aktif bir öğretim elemanı değil!");
                 await FillTeachers();
                 return View(model);
             }
@@ -144,7 +144,7 @@ namespace OdevPortali.Controllers
 
             if (!await IsValidTeacher(model.TeacherId))
             {
-                _notify.Error("Seçilen kullanıcı aktif bir öğretmen değil!");
+                _notify.Error("Seçilen kullanıcı aktif bir öğretim elemanı değil!");
                 await FillTeachers();
                 return View(model);
             }

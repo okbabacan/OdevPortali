@@ -1,0 +1,150 @@
+/*
+ * Akdeniz Üniversitesi Ödev Dağıtım Sistemi - tema dosyası
+ * SB Admin 2 (Bootstrap 4) varsayılan mavisini kurum renkleriyle değiştirir.
+ * Lacivert: ana renk, Turkuaz: vurgu rengi
+ */
+:root {
+    --akd-lacivert: #0b2f5b;
+    --akd-lacivert-koyu: #061d3a;
+    --akd-turkuaz: #0096a8;
+    --akd-turkuaz-acik: #e3f5f7;
+    --akd-kum: #f4ede1;
+}
+
+/* ---- Ana renk (primary) ---- */
+.bg-gradient-primary {
+    background-color: var(--akd-lacivert) !important;
+    background-image: linear-gradient(180deg, var(--akd-lacivert) 10%, var(--akd-lacivert-koyu) 100%) !important;
+}
+
+.bg-primary { background-color: var(--akd-lacivert) !important; }
+.text-primary { color: var(--akd-lacivert) !important; }
+.border-left-primary { border-left-color: var(--akd-lacivert) !important; }
+.border-left-info { border-left-color: var(--akd-turkuaz) !important; }
+.text-info { color: var(--akd-turkuaz) !important; }
+.bg-info { background-color: var(--akd-turkuaz) !important; }
+
+a { color: var(--akd-lacivert); }
+a:hover { color: var(--akd-turkuaz); }
+
+.btn-primary {
+    background-color: var(--akd-lacivert);
+    border-color: var(--akd-lacivert);
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+    background-color: var(--akd-lacivert-koyu) !important;
+    border-color: var(--akd-lacivert-koyu) !important;
+}
+
+.btn-outline-primary {
+    color: var(--akd-lacivert);
+    border-color: var(--akd-lacivert);
+}
+.btn-outline-primary:hover, .btn-outline-primary:active {
+    background-color: var(--akd-lacivert) !important;
+    border-color: var(--akd-lacivert) !important;
+    color: #fff !important;
+}
+
+.btn-akdeniz {
+    background-color: var(--akd-turkuaz);
+    border-color: var(--akd-turkuaz);
+    color: #fff;
+}
+.btn-akdeniz:hover { background-color: #007d8c; color: #fff; }
+
+/* ---- Kurum başlığı (logo yerine) ---- */
+.akd-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none !important;
+}
+.akd-brand-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--akd-turkuaz);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+.akd-brand-text {
+    line-height: 1.1;
+    margin-left: .6rem;
+    text-align: left;
+}
+.akd-brand-text strong {
+    display: block;
+    font-size: .85rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.akd-brand-text small {
+    display: block;
+    font-size: .7rem;
+    opacity: .85;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+/* Yan menü */
+.sidebar .sidebar-brand { height: 5.5rem; padding: 1rem .75rem; }
+.sidebar .nav-item.active .nav-link,
+.sidebar .nav-item .nav-link:hover { background-color: rgba(255, 255, 255, .06); }
+.sidebar .nav-item .nav-link:hover i { color: var(--akd-turkuaz) !important; }
+.sidebar.toggled .akd-brand-text { display: none; }
+
+/* ---- Genel (herkese açık) arayüz ---- */
+.akd-topbar {
+    background: var(--akd-lacivert-koyu);
+    color: rgba(255, 255, 255, .75);
+    font-size: .8rem;
+}
+.akd-navbar { background: var(--akd-lacivert); }
+.akd-navbar .nav-link { color: rgba(255, 255, 255, .85) !important; }
+.akd-navbar .nav-link:hover { color: #fff !important; }
+.akd-navbar .akd-brand { color: #fff; }
+
+.akd-hero {
+    background: linear-gradient(135deg, var(--akd-lacivert) 0%, var(--akd-lacivert-koyu) 55%, #00616d 100%);
+    color: #fff;
+    border-radius: .5rem;
+}
+.akd-hero .lead { color: rgba(255, 255, 255, .85); }
+
+.akd-feature-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: .5rem;
+    background: var(--akd-turkuaz-acik);
+    color: var(--akd-turkuaz);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.akd-footer {
+    background: var(--akd-lacivert-koyu);
+    color: rgba(255, 255, 255, .7);
+    font-size: .85rem;
+}
+.akd-footer a { color: #fff; }
+
+/* ---- Giriş / Kayıt ekranı ---- */
+.akd-auth-side {
+    background: linear-gradient(160deg, var(--akd-lacivert) 0%, var(--akd-lacivert-koyu) 60%, #00616d 100%);
+    color: #fff;
+}
+.akd-auth-side .akd-brand-icon { width: 4rem; height: 4rem; font-size: 1.8rem; }
+.akd-auth-side ul { padding-left: 1.1rem; }
+.akd-auth-side li { margin-bottom: .4rem; color: rgba(255, 255, 255, .85); }
+
+.akd-note {
+    font-size: .75rem;
+    color: #858796;
+}

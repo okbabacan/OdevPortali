@@ -17,10 +17,10 @@ namespace OdevPortali.ViewModels
         [Display(Name = "Açıklama")]
         public string? Description { get; set; }
 
-        [Display(Name = "Öğretmen")]
+        [Display(Name = "Öğretim Elemanı")]
         public int? TeacherId { get; set; }
 
-        [Display(Name = "Öğretmen")]
+        [Display(Name = "Öğretim Elemanı")]
         public string? TeacherName { get; set; }
 
         [Display(Name = "Ödev Sayısı")]
