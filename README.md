@@ -3,7 +3,6 @@
 > İnternet Programcılığı I dersi kapsamında hazırlanmış öğrenci projesidir. Arayüz Akdeniz Üniversitesi'ne uyarlanmış bir örnek olarak tasarlanmıştır; üniversitenin resmî bir sistemi değildir.
 
 İnternet Programcılığı I – ASP.NET Core MVC (.NET 7), SQL Server, Code-First + Repository, Bootstrap 4 (SB Admin 2).
-Hocanın `CoreMVC-db-uygulama` (uy01) projesi temel alınmıştır.
 
 ## Çalıştırma
 
