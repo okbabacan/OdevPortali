@@ -1,4 +1,4 @@
-using NETCore.Encrypt.Extensions;
+﻿using NETCore.Encrypt.Extensions;
 
 namespace OdevPortali.Models
 {
@@ -49,6 +49,22 @@ namespace OdevPortali.Models
                     new HomeworkAssignment { Homework = homework2, Student = student1, Status = 2, SubmittedDate = now.AddDays(-1), SubmissionNote = "ER diyagramı ektedir.", Score = 90, Feedback = "Çok iyi.", IsActive = true, Created = now, Updated = now }
                 );
                 db.SaveChanges();
+            }
+
+            // Demo öğretmen: "İnternet Programcılığı I" dersine atanır (yalnızca Development ve hiç öğretmen yoksa)
+            if (addDemoData && !db.Users.Any(u => u.Role == "Teacher"))
+            {
+                var teacher = new User { FullName = "Mehmet Hoca", UserName = "ogretmen1", Email = "ogretmen1@ornek.com", Password = Hash("Ogretmen123!"), Role = "Teacher", PhotoUrl = "no-img.png", IsActive = true, Created = now, Updated = now };
+                db.Users.Add(teacher);
+                db.SaveChanges();
+
+                var course = db.Courses.FirstOrDefault(c => c.Code == "BIL201" && c.TeacherId == null);
+                if (course != null)
+                {
+                    course.TeacherId = teacher.Id;
+                    course.Updated = now;
+                    db.SaveChanges();
+                }
             }
         }
     }

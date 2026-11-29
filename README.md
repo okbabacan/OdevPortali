@@ -17,7 +17,10 @@ Hocanın `CoreMVC-db-uygulama` (uy01) projesi temel alınmıştır.
 | Rol | Kullanıcı adı | Parola |
 |---|---|---|
 | Yönetici | `admin` | `Admin123!` (appsettings → `DefaultAdminPassword`) |
+| Öğretmen (demo, Development) | `ogretmen1` | `Ogretmen123!` |
 | Öğrenci (demo, Development) | `ogrenci1`, `ogrenci2` | `Ogrenci123!` |
+
+**Öğretmen ataması:** Yönetici, *Kullanıcılar* sayfasında bir kullanıcıyı Öğretmen rolüyle ekler (ya da rolünü Öğretmen yapar), ardından *Dersler → Düzenle* ekranından derse öğretmen seçer. Öğretmen panele girdiğinde yalnızca kendisine atanmış dersleri, bu derslerin ödevlerini ve teslimlerini görür; ders ve kullanıcı yönetimi yalnızca yöneticiye açıktır.
 
 > Yayına almadan önce yönetici parolasını değiştirin.
 

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace OdevPortali.ViewModels
 {
@@ -28,6 +28,10 @@ namespace OdevPortali.ViewModels
         [Required(ErrorMessage = "Parola Tekrar Giriniz!")]
         [Compare("Password", ErrorMessage = "Parolalar uyuşmuyor!")]
         public string PasswordConfirm { get; set; }
+
+        // Yalnızca yönetici kullanıcı eklerken kullanılır; dışarıdan kayıt olanlar her zaman Öğrenci olur
+        [Display(Name = "Rol")]
+        public string Role { get; set; } = "Student";
 
         [Display(Name = "Fotoğraf")]
         public IFormFile? PhotoFile { get; set; }

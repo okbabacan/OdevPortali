@@ -27,6 +27,10 @@ namespace OdevPortali.Models
                 e.Property(c => c.Name).HasMaxLength(150);
                 e.Property(c => c.Code).HasMaxLength(20);
                 e.HasIndex(c => c.Code).IsUnique();
+                e.HasOne(c => c.Teacher)
+                    .WithMany()
+                    .HasForeignKey(c => c.TeacherId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<Homework>(e =>

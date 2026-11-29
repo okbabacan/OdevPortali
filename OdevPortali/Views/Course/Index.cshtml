@@ -1,20 +1,31 @@
-@model List<CourseModel>
+﻿@model List<CourseModel>
 
 <div class="row">
 	<div class="col-md-12">
 		<div class="card">
-			<div class="card-header"><h3>Dersler</h3></div>
+			<div class="card-header"><h3>@(User.IsInRole("Admin") ? "Dersler" : "Derslerim")</h3></div>
 			<div class="card-body">
-				<a asp-action="Add" class="btn btn-outline-primary mb-3">Ekle</a>
+				@if (User.IsInRole("Admin"))
+				{
+					<a asp-action="Add" class="btn btn-outline-primary mb-3">Ekle</a>
+				}
+				else if (Model.Count == 0)
+				{
+					<div class="alert alert-info">Size henüz ders atanmamış. Ders ataması yönetici tarafından yapılır.</div>
+				}
 				<table class="table table-hover">
 					<thead>
 						<tr>
 							<th>Id</th>
 							<th>Kod</th>
 							<th>Adı</th>
+							<th>Öğretmen</th>
 							<th>Ödev Sayısı</th>
 							<th>Durumu</th>
-							<th>Düzenle - Sil</th>
+							@if (User.IsInRole("Admin"))
+							{
+								<th>Düzenle - Sil</th>
+							}
 						</tr>
 					</thead>
 					<tbody>
@@ -24,6 +35,16 @@
 								<td>@course.Id</td>
 								<td>@course.Code</td>
 								<td>@course.Name</td>
+								<td>
+									@if (course.TeacherName != null)
+									{
+										<span class="badge bg-primary text-white">@course.TeacherName</span>
+									}
+									else
+									{
+										<span class="badge bg-secondary text-white">Atanmadı</span>
+									}
+								</td>
 								<td>@course.HomeworkCount</td>
 								<td>
 									@if (course.IsActive)
@@ -35,10 +56,13 @@
 										<span class="badge bg-danger text-white">Pasif</span>
 									}
 								</td>
-								<td>
-									<a asp-action="Update" asp-route-id="@course.Id" class="btn btn-outline-primary">Düzenle</a>
-									<a asp-action="Delete" asp-route-id="@course.Id" class="btn btn-outline-danger">Sil</a>
-								</td>
+								@if (User.IsInRole("Admin"))
+								{
+									<td>
+										<a asp-action="Update" asp-route-id="@course.Id" class="btn btn-outline-primary">Düzenle</a>
+										<a asp-action="Delete" asp-route-id="@course.Id" class="btn btn-outline-danger">Sil</a>
+									</td>
+								}
 							</tr>
 						}
 					</tbody>

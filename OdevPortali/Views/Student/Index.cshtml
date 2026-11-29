@@ -1,0 +1,75 @@
+@model List<StudentSummaryModel>
+@{
+	var isAdmin = User.IsInRole("Admin");
+	ViewData["Title"] = isAdmin ? "Öğrenciler" : "Öğrencilerim";
+}
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+			<div class="card-header"><h3>Öğrenciler</h3></div>
+			<div class="card-body">
+				@if (!isAdmin)
+				{
+					<div class="alert alert-info">Ödev istatistikleri yalnızca size atanmış derslerden hesaplanmaktadır.</div>
+				}
+
+				<form method="get" asp-action="Index" class="form-inline mb-3">
+					<input type="text" name="search" value="@ViewBag.Search" class="form-control mr-2 mb-2" placeholder="Ad, kullanıcı adı veya e-posta" />
+					<button type="submit" class="btn btn-outline-primary mr-2 mb-2">Ara</button>
+					@if (!string.IsNullOrEmpty(ViewBag.Search as string))
+					{
+						<a asp-action="Index" class="btn btn-outline-secondary mb-2">Temizle</a>
+					}
+				</form>
+
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead>
+							<tr>
+								<th>Fotoğraf</th>
+								<th>Adı Soyadı</th>
+								<th>Kullanıcı Adı</th>
+								<th>E-Posta</th>
+								<th class="text-center">Atanan</th>
+								<th class="text-center">Bekleyen</th>
+								<th class="text-center">Teslim Edilen</th>
+								<th class="text-center">Değerlendirilen</th>
+								<th class="text-center">Ortalama</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							@if (Model.Count == 0)
+							{
+								<tr><td colspan="10" class="text-center text-muted">Öğrenci bulunamadı.</td></tr>
+							}
+							@foreach (var item in Model)
+							{
+								<tr>
+									<td><img src="~/userPhotos/@item.PhotoUrl" class="img-profile rounded-circle" style="height:50px;width:50px;object-fit:cover;" /></td>
+									<td>
+										@item.FullName
+										@if (!item.IsActive)
+										{
+											<span class="badge bg-danger text-white">Pasif</span>
+										}
+									</td>
+									<td>@item.UserName</td>
+									<td>@item.Email</td>
+									<td class="text-center">@item.AssignedCount</td>
+									<td class="text-center"><span class="badge bg-warning text-white">@item.PendingCount</span></td>
+									<td class="text-center"><span class="badge bg-info text-white">@item.SubmittedCount</span></td>
+									<td class="text-center"><span class="badge bg-success text-white">@item.GradedCount</span></td>
+									<td class="text-center">@(item.AverageScore.HasValue ? item.AverageScore.Value.ToString("0.#") : "-")</td>
+									<td><a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Ödevleri</a></td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="card-footer">Toplam Öğrenci Sayısı : @Model.Count</div>
+		</div>
+	</div>
+</div>

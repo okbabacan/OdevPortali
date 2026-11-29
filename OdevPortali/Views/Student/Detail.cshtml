@@ -1,0 +1,117 @@
+@model StudentDetailModel
+@{
+	var s = Model.Student;
+	ViewData["Title"] = s.FullName;
+}
+
+<div class="row">
+	<div class="col-lg-4 mb-4">
+		<div class="card shadow h-100">
+			<div class="card-body text-center">
+				<img src="~/userPhotos/@s.PhotoUrl" class="rounded-circle mb-3" style="height:110px;width:110px;object-fit:cover;" />
+				<h4 class="mb-1">@s.FullName</h4>
+				<div class="text-muted">@s.UserName</div>
+				<div class="text-muted small">@s.Email</div>
+				@if (!s.IsActive)
+				{
+					<span class="badge bg-danger text-white mt-2">Pasif</span>
+				}
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-8 mb-4">
+		<div class="row">
+			<div class="col-sm-6 col-xl-3 mb-3">
+				<div class="card border-left-primary shadow h-100 py-2">
+					<div class="card-body">
+						<div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Atanan</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@s.AssignedCount</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-sm-6 col-xl-3 mb-3">
+				<div class="card border-left-warning shadow h-100 py-2">
+					<div class="card-body">
+						<div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Bekleyen</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@s.PendingCount</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-sm-6 col-xl-3 mb-3">
+				<div class="card border-left-info shadow h-100 py-2">
+					<div class="card-body">
+						<div class="text-xs font-weight-bold text-info text-uppercase mb-1">Teslim Edilen</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@s.SubmittedCount</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-sm-6 col-xl-3 mb-3">
+				<div class="card border-left-success shadow h-100 py-2">
+					<div class="card-body">
+						<div class="text-xs font-weight-bold text-success text-uppercase mb-1">Ortalama Puan</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@(s.AverageScore.HasValue ? s.AverageScore.Value.ToString("0.#") : "-")</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="card shadow mb-4">
+	<div class="card-header"><h5 class="mb-0">Ödevleri</h5></div>
+	<div class="card-body">
+		@if (Model.Assignments.Count == 0)
+		{
+			<p class="text-muted mb-0">@(User.IsInRole("Admin") ? "Bu öğrenciye henüz ödev atanmamış." : "Derslerinizden bu öğrenciye henüz ödev atanmamış.")</p>
+		}
+		else
+		{
+			<div class="table-responsive">
+				<table class="table table-hover mb-0">
+					<thead>
+						<tr>
+							<th>Ders</th>
+							<th>Ödev</th>
+							<th>Son Teslim</th>
+							<th>Durum</th>
+							<th>Teslim Tarihi</th>
+							<th>Puan</th>
+							<th>Geri Bildirim</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var a in Model.Assignments)
+						{
+							<tr>
+								<td>@a.CourseName</td>
+								<td>@a.HomeworkTitle</td>
+								<td>
+									@a.DueDate.ToString("dd.MM.yyyy")
+									@if (a.Status == 0 && a.DueDate.Date < DateTime.Today)
+									{
+										<span class="badge bg-danger text-white">Gecikti</span>
+									}
+								</td>
+								<td>
+									@switch (a.Status)
+									{
+										case 0: <span class="badge bg-warning text-white">Bekliyor</span> break;
+										case 1: <span class="badge bg-info text-white">Teslim Edildi</span> break;
+										default: <span class="badge bg-success text-white">Değerlendirildi</span> break;
+									}
+								</td>
+								<td>@(a.SubmittedDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+								<td>@(a.Score?.ToString() ?? "-")</td>
+								<td>@(string.IsNullOrEmpty(a.Feedback) ? "-" : a.Feedback)</td>
+								<td><a asp-controller="HomeworkAssignment" asp-action="Index" asp-route-homeworkId="@a.HomeworkId" class="btn btn-outline-primary btn-sm">Değerlendir</a></td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Öğrenci Listesine Dön</a>

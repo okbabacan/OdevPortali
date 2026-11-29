@@ -1,15 +1,21 @@
-@model DashboardModel
+﻿@model DashboardModel
 @{
-	ViewData["Title"] = "Yönetim Paneli";
+	var isAdmin = User.IsInRole("Admin");
+	ViewData["Title"] = isAdmin ? "Yönetim Paneli" : "Öğretmen Paneli";
 }
 
-<h2>Yönetim Paneli</h2><hr />
+<h2>@ViewData["Title"]</h2>
+@if (!isAdmin)
+{
+	<p class="text-muted mb-0">Yalnızca size atanmış derslere ait veriler gösterilmektedir.</p>
+}
+<hr />
 
 <div class="row">
 	<div class="col-xl-3 col-md-6 mb-4">
 		<div class="card border-left-primary shadow h-100 py-2">
 			<div class="card-body">
-				<div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Dersler</div>
+				<div class="text-xs font-weight-bold text-primary text-uppercase mb-1">@(isAdmin ? "Dersler" : "Derslerim")</div>
 				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.CourseCount</div>
 			</div>
 		</div>
@@ -25,8 +31,12 @@
 	<div class="col-xl-3 col-md-6 mb-4">
 		<div class="card border-left-info shadow h-100 py-2">
 			<div class="card-body">
-				<div class="text-xs font-weight-bold text-info text-uppercase mb-1">Öğrenciler</div>
+				<div class="text-xs font-weight-bold text-info text-uppercase mb-1">@(isAdmin ? "Öğrenciler" : "Öğrencilerim")</div>
 				<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.StudentCount</div>
+				@if (isAdmin)
+				{
+					<div class="small text-muted mt-1">Öğretmen sayısı: @Model.TeacherCount</div>
+				}
 			</div>
 		</div>
 	</div>

@@ -1,9 +1,10 @@
-using AspNetCoreHero.ToastNotification.Abstractions;
+﻿using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using OdevPortali.Helpers;
 using OdevPortali.Models;
 using OdevPortali.Repositories;
 using OdevPortali.ViewModels;
@@ -32,9 +33,35 @@ namespace OdevPortali.Controllers
             _notify = notify;
         }
 
+        // Öğretmen yalnızca kendisine atanmış derslerle çalışabilir; yönetici tüm dersleri görür
+        private IQueryable<Course> AllowedCourses()
+        {
+            var query = _courseRepository.Query();
+            if (User.IsTeacherOnly())
+            {
+                var userId = User.GetUserId();
+                query = query.Where(c => c.TeacherId == userId);
+            }
+            return query;
+        }
+
+        private IQueryable<Homework> AllowedHomeworks()
+        {
+            var query = _homeworkRepository.Query();
+            if (User.IsTeacherOnly())
+            {
+                var userId = User.GetUserId();
+                query = query.Where(h => h.Course.TeacherId == userId);
+            }
+            return query;
+        }
+
+        private Task<bool> CanUseCourse(int courseId) => AllowedCourses().AnyAsync(c => c.Id == courseId);
+        private Task<bool> CanUseHomework(int homeworkId) => AllowedHomeworks().AnyAsync(h => h.Id == homeworkId);
+
         private async Task FillCourses()
         {
-            var courses = await _courseRepository.Query().OrderBy(c => c.Name).ToListAsync();
+            var courses = await AllowedCourses().OrderBy(c => c.Name).ToListAsync();
             ViewBag.Courses = courses.Select(c => new SelectListItem
             {
                 Text = c.Code + " - " + c.Name,
@@ -44,7 +71,7 @@ namespace OdevPortali.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var homeworks = await _homeworkRepository.Query()
+            var homeworks = await AllowedHomeworks()
                 .Include(h => h.Course)
                 .Include(h => h.Assignments)
                 .OrderByDescending(h => h.DueDate)
@@ -70,9 +97,9 @@ namespace OdevPortali.Controllers
                 await FillCourses();
                 return View(model);
             }
-            if (await _courseRepository.GetByIdAsync(model.CourseId) == null)
+            if (!await CanUseCourse(model.CourseId))
             {
-                _notify.Error("Seçilen ders bulunamadı!");
+                _notify.Error("Seçilen ders bulunamadı veya bu derse yetkiniz yok!");
                 await FillCourses();
                 return View(model);
             }
@@ -94,7 +121,7 @@ namespace OdevPortali.Controllers
 
         public async Task<IActionResult> Update(int id)
         {
-            var homework = await _homeworkRepository.GetByIdAsync(id);
+            var homework = await AllowedHomeworks().FirstOrDefaultAsync(h => h.Id == id);
             if (homework == null) return NotFound();
             await FillCourses();
             return View(_mapper.Map<HomeworkModel>(homework));
@@ -109,8 +136,15 @@ namespace OdevPortali.Controllers
                 return View(model);
             }
 
-            var homework = await _homeworkRepository.GetByIdAsync(model.Id);
+            var homework = await AllowedHomeworks().FirstOrDefaultAsync(h => h.Id == model.Id);
             if (homework == null) return NotFound();
+
+            if (!await CanUseCourse(model.CourseId))
+            {
+                _notify.Error("Seçilen ders bulunamadı veya bu derse yetkiniz yok!");
+                await FillCourses();
+                return View(model);
+            }
 
             homework.CourseId = model.CourseId;
             homework.Title = model.Title.Trim();
@@ -125,7 +159,7 @@ namespace OdevPortali.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
-            var homework = await _homeworkRepository.Query()
+            var homework = await AllowedHomeworks()
                 .Include(h => h.Course)
                 .Include(h => h.Assignments)
                 .FirstOrDefaultAsync(h => h.Id == id);
@@ -136,6 +170,7 @@ namespace OdevPortali.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(HomeworkModel model)
         {
+            if (!await CanUseHomework(model.Id)) return NotFound();
             await _homeworkRepository.DeleteAsync(model.Id);
             _notify.Success("Ödev ve öğrenci atamaları silindi.");
             return RedirectToAction("Index");
@@ -145,7 +180,7 @@ namespace OdevPortali.Controllers
 
         public async Task<IActionResult> Assign(int id)
         {
-            var homework = await _homeworkRepository.Query()
+            var homework = await AllowedHomeworks()
                 .Include(h => h.Course)
                 .FirstOrDefaultAsync(h => h.Id == id);
             if (homework == null) return NotFound();
@@ -178,7 +213,7 @@ namespace OdevPortali.Controllers
         [HttpPost]
         public async Task<IActionResult> Assign(int homeworkId, List<int> studentIds)
         {
-            var homework = await _homeworkRepository.GetByIdAsync(homeworkId);
+            var homework = await AllowedHomeworks().FirstOrDefaultAsync(h => h.Id == homeworkId);
             if (homework == null) return NotFound();
 
             studentIds ??= new List<int>();

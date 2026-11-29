@@ -1,7 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using OdevPortali.Helpers;
+using OdevPortali.Models;
 using OdevPortali.Repositories;
 using OdevPortali.ViewModels;
 
@@ -22,9 +24,27 @@ namespace OdevPortali.Controllers
             _homeworkRepository = homeworkRepository;
         }
 
+        // Öğretmen yalnızca kendi derslerine ait ödev teslimlerini görür ve değerlendirir
+        private IQueryable<HomeworkAssignment> AllowedAssignments()
+        {
+            var query = _assignmentRepository.Query();
+            if (User.IsTeacherOnly())
+            {
+                var userId = User.GetUserId();
+                query = query.Where(a => a.Homework.Course.TeacherId == userId);
+            }
+            return query;
+        }
+
         public async Task<IActionResult> Index(int? homeworkId)
         {
-            var homeworks = await _homeworkRepository.Query().OrderBy(h => h.Title).ToListAsync();
+            var homeworkQuery = _homeworkRepository.Query();
+            if (User.IsTeacherOnly())
+            {
+                var userId = User.GetUserId();
+                homeworkQuery = homeworkQuery.Where(h => h.Course.TeacherId == userId);
+            }
+            var homeworks = await homeworkQuery.OrderBy(h => h.Title).ToListAsync();
             ViewBag.Homeworks = homeworks.Select(h => new SelectListItem
             {
                 Text = h.Title,
@@ -36,7 +56,7 @@ namespace OdevPortali.Controllers
 
         public async Task<IActionResult> List(int? homeworkId)
         {
-            var query = _assignmentRepository.Query();
+            var query = AllowedAssignments();
             if (homeworkId.HasValue && homeworkId.Value > 0)
             {
                 query = query.Where(a => a.HomeworkId == homeworkId.Value);
@@ -66,7 +86,7 @@ namespace OdevPortali.Controllers
 
         public async Task<IActionResult> GetById(int id)
         {
-            var item = await _assignmentRepository.Where(a => a.Id == id)
+            var item = await AllowedAssignments().Where(a => a.Id == id)
                 .Select(a => new HomeworkAssignmentModel
                 {
                     Id = a.Id,
@@ -93,7 +113,7 @@ namespace OdevPortali.Controllers
         {
             var result = new ResultModel();
 
-            var assignment = await _assignmentRepository.GetByIdAsync(model.Id);
+            var assignment = await AllowedAssignments().FirstOrDefaultAsync(a => a.Id == model.Id);
             if (assignment == null)
             {
                 result.Status = false;
@@ -153,7 +173,7 @@ namespace OdevPortali.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var result = new ResultModel();
-            var assignment = await _assignmentRepository.GetByIdAsync(id);
+            var assignment = await AllowedAssignments().FirstOrDefaultAsync(a => a.Id == id);
             if (assignment == null)
             {
                 result.Status = false;

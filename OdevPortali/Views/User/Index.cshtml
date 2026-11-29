@@ -1,11 +1,28 @@
-@model List<UserModel>
+﻿@model List<UserModel>
+@{
+	var role = ViewBag.Role as string;
+	var teacherCourses = ViewBag.TeacherCourses as Dictionary<int, string> ?? new();
+	var title = role switch { "Teacher" => "Öğretmenler", "Student" => "Öğrenciler", "Admin" => "Yöneticiler", _ => "Kullanıcılar" };
+}
 
 <div class="row">
 	<div class="col-md-12">
 		<div class="card">
-			<div class="card-header"><h3>Kullanıcılar</h3></div>
+			<div class="card-header"><h3>@title</h3></div>
 			<div class="card-body">
-				<a asp-action="Add"  class="btn btn-outline-primary mb-3">Ekle</a>
+				<div class="d-flex flex-wrap justify-content-between mb-3">
+					<a asp-action="Add" asp-route-role="@role" class="btn btn-outline-primary mb-2">Ekle</a>
+					<div class="btn-group mb-2" role="group">
+						<a asp-action="Index" class="btn btn-sm @(role == null ? "btn-secondary" : "btn-outline-secondary")">Tümü</a>
+						<a asp-action="Index" asp-route-role="Teacher" class="btn btn-sm @(role == "Teacher" ? "btn-primary" : "btn-outline-primary")">Öğretmenler</a>
+						<a asp-action="Index" asp-route-role="Student" class="btn btn-sm @(role == "Student" ? "btn-info" : "btn-outline-info")">Öğrenciler</a>
+						<a asp-action="Index" asp-route-role="Admin" class="btn btn-sm @(role == "Admin" ? "btn-success" : "btn-outline-success")">Yöneticiler</a>
+					</div>
+				</div>
+				@if (role == "Teacher")
+				{
+					<div class="alert alert-info">Öğretmenlere ders atamak için <a asp-controller="Course" asp-action="Index">Dersler</a> sayfasında ilgili dersi düzenleyip öğretmen seçiniz.</div>
+				}
 				<table class="table table-hover">
 					<thead>
 						<tr>
@@ -34,6 +51,14 @@
 									else if (item.Role == "Teacher")
 									{
 										<span class="badge bg-primary text-white mr-2">Öğretmen</span>
+										@if (teacherCourses.TryGetValue(item.Id, out var codes))
+										{
+											<div class="small text-muted mt-1">Dersleri: @codes</div>
+										}
+										else
+										{
+											<div class="small text-muted mt-1">Ders atanmadı</div>
+										}
 									}
 									else
 									{

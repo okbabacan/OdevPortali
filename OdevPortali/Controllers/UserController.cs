@@ -1,8 +1,9 @@
-using AspNetCoreHero.ToastNotification.Abstractions;
+﻿using AspNetCoreHero.ToastNotification.Abstractions;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.EntityFrameworkCore;
 using NETCore.Encrypt.Extensions;
 using OdevPortali.Helpers;
 using OdevPortali.Models;
@@ -16,13 +17,15 @@ namespace OdevPortali.Controllers
     {
 
         private readonly UserRepository _userRepository;
+        private readonly CourseRepository _courseRepository;
         private readonly IMapper _mapper;
         private readonly INotyfService _notyf;
         private readonly IFileProvider _fileProvider;
         private readonly IConfiguration _config;
-        public UserController(UserRepository userRepository, IMapper mapper, INotyfService notyf, IFileProvider fileProvider, IConfiguration config)
+        public UserController(UserRepository userRepository, CourseRepository courseRepository, IMapper mapper, INotyfService notyf, IFileProvider fileProvider, IConfiguration config)
         {
             _userRepository = userRepository;
+            _courseRepository = courseRepository;
             _mapper = mapper;
             _notyf = notyf;
             _fileProvider = fileProvider;
@@ -30,18 +33,50 @@ namespace OdevPortali.Controllers
         }
 
 
-        public async Task<IActionResult> Index()
+        private static readonly string[] ValidRoles = { "Admin", "Teacher", "Student" };
+
+        // Öğretmen rolünden çıkarılan ya da silinen kullanıcının dersleri boşa çıkarılır
+        private async Task UnassignCourses(int teacherId)
         {
-            var users = await _userRepository.GetAllAsync();
+            var courses = await _courseRepository.Where(c => c.TeacherId == teacherId).ToListAsync();
+            foreach (var course in courses)
+            {
+                course.TeacherId = null;
+                course.Updated = DateTime.Now;
+                await _courseRepository.UpdateAsync(course);
+            }
+        }
+
+        public async Task<IActionResult> Index(string? role)
+        {
+            var query = _userRepository.Query();
+            if (!string.IsNullOrEmpty(role) && ValidRoles.Contains(role))
+            {
+                query = query.Where(u => u.Role == role);
+            }
+            else
+            {
+                role = null;
+            }
+            var users = await query.OrderBy(u => u.FullName).ToListAsync();
             var userModels = _mapper.Map<List<UserModel>>(users);
+
+            // Öğretmenlerin verdiği dersler
+            var teacherCourses = await _courseRepository.Where(c => c.TeacherId != null)
+                .Select(c => new { c.TeacherId, c.Code })
+                .ToListAsync();
+            ViewBag.TeacherCourses = teacherCourses
+                .GroupBy(c => c.TeacherId!.Value)
+                .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => x.Code)));
+            ViewBag.Role = role;
 
             return View(userModels);
         }
 
 
-        public IActionResult Add()
+        public IActionResult Add(string? role)
         {
-            return View();
+            return View(new RegisterModel { Role = role != null && ValidRoles.Contains(role) ? role : "Student" });
         }
 
         [HttpPost]
@@ -49,6 +84,12 @@ namespace OdevPortali.Controllers
         {
             if (!ModelState.IsValid)
             {
+                return View(model);
+            }
+
+            if (!ValidRoles.Contains(model.Role))
+            {
+                _notyf.Error("Geçersiz rol!");
                 return View(model);
             }
 
@@ -81,7 +122,7 @@ namespace OdevPortali.Controllers
             user.Password = hashedpass;
             user.Email = model.Email;
             user.PhotoUrl = photoUrl;
-            user.Role = "Student";
+            user.Role = model.Role;
             user.IsActive = true;
             user.Created = DateTime.Now;
             user.Updated = DateTime.Now;
@@ -90,7 +131,7 @@ namespace OdevPortali.Controllers
 
             _notyf.Success("Üye Kaydı Yapılmıştır.");
 
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { role = model.Role });
         }
 
         public async Task<IActionResult> Update(int id)
@@ -133,6 +174,13 @@ namespace OdevPortali.Controllers
                 return View(model);
             }
 
+            // Öğretmenlikten alınan kullanıcının dersleri boşa çıkar
+            if (user.Role == "Teacher" && model.Role != "Teacher")
+            {
+                await UnassignCourses(user.Id);
+                _notyf.Information("Kullanıcının dersleri öğretmensiz bırakıldı. Derslere yeni öğretmen atayınız.");
+            }
+
             user.FullName = model.FullName;
             user.Email = model.Email;
             user.Role = model.Role;
@@ -164,6 +212,11 @@ namespace OdevPortali.Controllers
                     _notyf.Error("Sistemde En Az Bir Adet Yönetici Üye Olması Gerekir!");
                     return View(_mapper.Map<UserModel>(user));
                 }
+            }
+
+            if (user.Role == "Teacher")
+            {
+                await UnassignCourses(user.Id);
             }
 
             await _userRepository.DeleteAsync(model.Id);
