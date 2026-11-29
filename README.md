@@ -40,16 +40,6 @@ Hocanın `CoreMVC-db-uygulama` (uy01) projesi temel alınmıştır.
 | AJAX | `Views/HomeworkAssignment/Index.cshtml` + `HomeworkAssignmentController` (List/GetById/Save/Delete JSON) |
 | GitHub | Aşağıdaki komutlar |
 
-## GitHub'a yükleme
-
-```
-git init
-git add .
-git commit -m "Odev Dagitim Portali - vize"
-git branch -M main
-git remote add origin https://github.com/<kullanici>/<repo>.git
-git push -u origin main
-```
 
 ## Roller
 `Admin` (tüm panel + kullanıcılar), `Teacher` (ders/ödev/teslim yönetimi), `Student` (kayıt olunca; öğrenci arayüzü final aşamasında).
